@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #ff6b00;
+  --color-brand-light: #ff8a33;
+  --color-ink: #0a0a0a;
+  --color-ink-2: #141414;
+  --font-sans: var(--nf-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--nf-grotesk), var(--nf-inter), ui-sans-serif, sans-serif;
+  --font-marker: var(--nf-marker), cursive;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink);
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-2xl bg-black/40 px-4 py-3 text-base text-white placeholder:text-white/35 ring-1 ring-white/15 outline-none transition focus:ring-2 focus:ring-brand;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 font-bold text-black transition hover:bg-brand-light active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-bold text-black transition hover:bg-white/90 active:scale-[0.98] disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold text-white/80 ring-1 ring-white/20 transition hover:text-white hover:ring-white/40 disabled:opacity-40;
+  }
+  .card {
+    @apply rounded-3xl bg-white/5 p-5 ring-1 ring-white/10;
+  }
+}
