@@ -216,11 +216,59 @@ export function typedTextLength(text: string, font: FontKey): number | undefined
   return est > 960 ? 960 : undefined;
 }
 
-export function sigTransform(s: Pick<Sig, "x" | "y" | "w" | "r">): string {
+export function sigTransform(sig: Pick<Sig, "x" | "y" | "w" | "r">): string {
+  const s = placeOnShirt(sig);
   const cx = (s.x / 100) * SHIRT_W;
   const cy = (s.y / 100) * SHIRT_H;
   const k = ((s.w / 100) * SHIRT_W) / BOX_W;
   return `translate(${cx} ${cy}) rotate(${s.r}) scale(${k}) translate(${-BOX_W / 2} ${-BOX_H / 2})`;
+}
+
+// ---------- keeping signatures on the fabric ----------
+// Simplified outline of the shirt (in shirt px) used for hit-testing.
+const SHIRT_POLY: [number, number][] = [
+  [228, 30], [300, 56], [372, 30], [440, 45], [585, 142], [532, 246], [456, 210], [454, 420],
+  [460, 612], [300, 622], [140, 612], [146, 420], [144, 210], [68, 246], [15, 142], [160, 45],
+];
+
+function inPoly(x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = SHIRT_POLY.length - 1; i < SHIRT_POLY.length; j = i++) {
+    const [xi, yi] = SHIRT_POLY[i];
+    const [xj, yj] = SHIRT_POLY[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+const MARGIN = 22;
+function onFabric(x: number, y: number): boolean {
+  return (
+    inPoly(x, y) &&
+    inPoly(x - MARGIN, y) &&
+    inPoly(x + MARGIN, y) &&
+    inPoly(x, y - MARGIN) &&
+    inPoly(x, y + MARGIN)
+  );
+}
+
+/** Move a signature centre (in %) onto the shirt if it falls off the edge. */
+export function keepOnShirt(xPct: number, yPct: number): { x: number; y: number } {
+  const px = (xPct / 100) * SHIRT_W;
+  const py = (yPct / 100) * SHIRT_H;
+  if (onFabric(px, py)) return { x: xPct, y: yPct };
+  const [cx, cy] = [300, 400];
+  for (let t = 0.02; t <= 1; t += 0.02) {
+    const nx = px + (cx - px) * t;
+    const ny = py + (cy - py) * t;
+    if (onFabric(nx, ny)) return { x: (nx / SHIRT_W) * 100, y: (ny / SHIRT_H) * 100 };
+  }
+  return { x: 50, y: 62.5 };
+}
+
+export function placeOnShirt<T extends { x: number; y: number }>(s: T): T {
+  const p = keepOnShirt(s.x, s.y);
+  return p.x === s.x && p.y === s.y ? s : { ...s, x: p.x, y: p.y };
 }
 
 // ---------- signing window ----------

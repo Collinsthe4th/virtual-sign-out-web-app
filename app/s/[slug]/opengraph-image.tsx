@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getPublicShirt } from "@/lib/server-utils";
-import { SHIRT_PATH, classLabel, possessive } from "@/lib/shirt";
+import { SHIRT_PATH, classLabel, placeOnShirt, possessive } from "@/lib/shirt";
 
 export const alt = "Sign my sign-out shirt";
 export const size = { width: 1200, height: 630 };
@@ -41,7 +41,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
         <svg width="420" height="448" viewBox="0 0 600 640">
           <path d={SHIRT_PATH.front} fill={color} stroke="#ff6b00" strokeWidth="6" />
-          {drawn.map((s) => {
+          {drawn.map((sig) => {
+            const s = placeOnShirt(sig);
             const cx = (s.x / 100) * 600;
             const cy = (s.y / 100) * 640;
             const k = ((s.w / 100) * 600) / 1000;

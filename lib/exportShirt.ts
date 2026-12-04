@@ -14,6 +14,7 @@ import {
   baseShirtSvg,
   classInk,
   classLabel,
+  placeOnShirt,
   pocketLines,
   textOn,
   type ShirtInfo,
@@ -30,7 +31,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function drawSig(ctx: CanvasRenderingContext2D, s: Sig) {
+function drawSig(ctx: CanvasRenderingContext2D, sig: Sig) {
+  const s = placeOnShirt(sig);
   ctx.save();
   ctx.translate((s.x / 100) * SHIRT_W, (s.y / 100) * SHIRT_H);
   ctx.rotate((s.r * Math.PI) / 180);

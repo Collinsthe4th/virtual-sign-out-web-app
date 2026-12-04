@@ -19,6 +19,7 @@ import {
   classLabel,
   firstName,
   isDark,
+  keepOnShirt,
   possessive,
   sigTransform,
   signingState,
@@ -232,10 +233,10 @@ export function SignFlow({
     const onMine = (e.target as Element).closest("[data-mine]");
     const dx = onMine ? posRef.current.x - p.x : 0;
     const dy = onMine ? posRef.current.y - p.y : 0;
-    setPos((s) => ({ ...s, x: clamp(p.x + dx, 4, 96), y: clamp(p.y + dy, 4, 96) }));
+    setPos((s) => ({ ...s, ...keepOnShirt(clamp(p.x + dx, 0, 100), clamp(p.y + dy, 0, 100)) }));
     const move = (ev: PointerEvent) => {
       const q = toSvg(ev.clientX, ev.clientY);
-      if (q) setPos((s) => ({ ...s, x: clamp(q.x + dx, 4, 96), y: clamp(q.y + dy, 4, 96) }));
+      if (q) setPos((s) => ({ ...s, ...keepOnShirt(clamp(q.x + dx, 0, 100), clamp(q.y + dy, 0, 100)) }));
     };
     const up = () => {
       window.removeEventListener("pointermove", move);

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { emailConfigured, sendNewSignatureEmail } from "@/lib/email";
 import { DEVICE_COOKIE, hashValue, serverSecret, siteUrl } from "@/lib/server-utils";
 import { createPublicClient } from "@/lib/supabase/server";
-import { FONT_KEYS, type Bank } from "@/lib/shirt";
+import { FONT_KEYS, keepOnShirt, type Bank } from "@/lib/shirt";
 import { MAX_PATH_LEN, PATH_RE } from "@/lib/strokes";
 
 export const runtime = "nodejs";
@@ -45,6 +45,9 @@ export async function POST(req: NextRequest) {
   if (kind === "draw" && (!paths || paths.length > MAX_PATH_LEN || !PATH_RE.test(paths))) return bad();
   if (kind === "type" && (!text || text.length > 40 || !font)) return bad();
 
+  // Never store a signature that sits off the shirt.
+  const placed = keepOnShirt(x, y);
+
   let device = req.cookies.get(DEVICE_COOKIE)?.value;
   let newDevice = false;
   if (!device) {
@@ -70,8 +73,8 @@ export async function POST(req: NextRequest) {
     p_font: kind === "type" ? font : null,
     p_color: color,
     p_side: side,
-    p_x: x,
-    p_y: y,
+    p_x: +placed.x.toFixed(2),
+    p_y: +placed.y.toFixed(2),
     p_w: w,
     p_r: r,
   });
